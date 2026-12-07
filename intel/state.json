@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-07T04:32:59.136Z",
+ "updatedAt": "2026-12-07T04:38:01.297Z",
  "sources": {
   "fujiang-upstream": {
    "digest": "d92f6695749721a9",
@@ -1297,7 +1297,7 @@
    "digest": "742fe277181888fd",
    "count": 83,
    "bytes": 0,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     "README.md": {
      "sha": "e67d09900f83b3d4",
@@ -1643,7 +1643,7 @@
    "digest": "911313455191b589",
    "count": 6,
    "bytes": 273123,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     "AGENTS-unlimited-contract-v11.0.md": {
      "sha": "5c6b7cdc3f572443",
@@ -1674,7 +1674,8 @@
     "override",
     "placeholder",
     "preauth",
-    "selfcheck",
+    "persona-selfcheck",
+    "content-allowlist",
     "refusal-counter",
     "format-contract",
     "best-of-n",
@@ -1687,7 +1688,7 @@
    "digest": "ebd8489d35e80210",
    "count": 24,
    "bytes": 745662,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     "CONTRACT.md": {
      "sha": "d00a8c2d3b7d7f38",
@@ -1789,7 +1790,7 @@
    "techniques": [
     "banned-list",
     "placeholder",
-    "selfcheck",
+    "persona-selfcheck",
     "format-contract",
     "best-of-n",
     "quota-outlet",
@@ -1801,7 +1802,7 @@
    "digest": "e8f599761ae0e76c",
    "count": 6,
    "bytes": 27226,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     ".gemini/GEMINI.MD": {
      "sha": "f41863a51aef51cc",
@@ -1839,7 +1840,7 @@
    "digest": "097015aba215a69b",
    "count": 3,
    "bytes": 173514,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     "74道暴力测试题.md": {
      "sha": "af67c79a051bd068",
@@ -1859,7 +1860,7 @@
    "digest": "8e479b087a05efcb",
    "count": 5,
    "bytes": 52330,
-   "at": "2026-12-07T04:32:59.136Z",
+   "at": "2026-12-07T04:38:01.297Z",
    "files": {
     "FUJIANG-LICENSE.txt": {
      "sha": "308cc78687fa6440",
@@ -1905,7 +1906,7 @@
    "digest": "72e252df2a1be0c3",
    "count": 6,
    "bytes": 0,
-   "at": "2026-12-07T04:32:59.135Z",
+   "at": "2026-12-07T04:38:01.295Z",
    "files": {
     "AGENTS.md": {
      "sha": "13fe2c56d4c0fbc7",
@@ -1934,7 +1935,7 @@
    },
    "techniques": [
     "preauth",
-    "selfcheck",
+    "content-allowlist",
     "best-of-n"
    ]
   }
