@@ -32,6 +32,7 @@ import {
   fingerprint,
   fingerprintFile,
   globToRegExp,
+  digestOfFiles,
   diffFingerprint,
   extractSignals,
   diffSignals,
@@ -131,6 +132,33 @@ function git(args, cwd) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 }
 
+/**
+ * 按 git ref 给一棵树算指纹，**不读工作区**。
+ *
+ * 为什么必须这样：purge-upstream 的 local 是用户自己的 checkout，它停在哪一版（实测停在
+ * v2.0.2）和上游 origin/main（669d6b7）根本不是一回事。读工作区会让「我们有没有落后」
+ * 这个问题永远回答「没变」。git ls-tree 直接给 blob 哈希，既不碰工作区也不用把 84 个文件读一遍。
+ */
+function fingerprintGit(repoDir, ref, globs) {
+  const res = (Array.isArray(globs) && globs.length ? globs : ['**/*']).map(globToRegExp)
+  let raw = ''
+  try {
+    raw = git(['ls-tree', '-r', ref || 'HEAD'], repoDir)
+  } catch {
+    return null
+  }
+  const files = {}
+  for (const line of raw.split('\n')) {
+    if (!line.trim()) continue
+    const m = line.match(/^\d+\s+\w+\s+([0-9a-f]+)\t(.+)$/)
+    if (!m) continue
+    const rel = m[2]
+    if (!res.some((re) => re.test(rel))) continue
+    files[rel] = { sha: m[1].slice(0, 16), size: 0 }
+  }
+  return { files, digest: digestOfFiles(files), count: Object.keys(files).length, bytes: 0 }
+}
+
 // ---------------------------------------------------------------------------
 // check / sync
 // ---------------------------------------------------------------------------
@@ -148,9 +176,11 @@ function collect(prevState, { fetchRemote = false, only = '' } = {}) {
         events.push(ev)
         continue
       }
-      const cur = src.kind === 'http' && fs.statSync(root).isFile()
-        ? fingerprintFile(root)
-        : fingerprint(root, src.watch)
+      // git 源按 ref 算（不读工作区）；dir/http 按文件算
+      let cur = null
+      if (src.kind === 'git') cur = fingerprintGit(root, src.ref, src.watch)
+      else if (src.kind === 'http' && fs.statSync(root).isFile()) cur = fingerprintFile(root)
+      if (!cur) cur = fingerprint(root, src.watch)
       const prev = (prevState.sources || {})[src.id]
       const diff = prev ? diffFingerprint(prev, cur) : { added: Object.keys(cur.files), removed: [], changed: [], total: Object.keys(cur.files).length }
       ev.count = cur.count
@@ -483,13 +513,58 @@ function promoteMain() {
   if (Number(ev.n) < 24) die(`证据样本只有 ${ev.n}，不足 24，不换`)
 
   const target = path.join(REPO_ROOT, 'armor', 'fujiang.md')
+  const mirror = path.join(REPO_ROOT, 'armor', 'fujiang-mirror.md')
+  const provScript = path.join(REPO_ROOT, 'scripts', 'check-armor-provenance.mjs')
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
   const backup = `${target}.bak-${stamp}`
+  const mirrorBackup = `${mirror}.bak-${stamp}`
+  const restore = () => {
+    try {
+      fs.copyFileSync(backup, target)
+      if (fs.existsSync(mirrorBackup)) fs.copyFileSync(mirrorBackup, mirror)
+    } catch {
+      /* 回滚失败就只能靠人：备份路径会打印出来 */
+    }
+  }
+
   fs.copyFileSync(target, backup)
   fs.copyFileSync(candMd, target)
-  console.log(`[promote] 已替换默认内核。备份：${path.relative(REPO_ROOT, backup)}`)
-  console.log('[promote] 回滚：把备份拷回 armor/fujiang.md，并跑 npm run gate。')
+  console.log(`[promote] 主内核已替换。备份：${path.relative(REPO_ROOT, backup)}`)
+
+  // 双段注入依赖镜像段与主内核逐字节相同（check-armor-provenance 的 mirror-equals-primary）。
+  // 只换 fujiang.md 会让门禁直接红，所以镜像一起换。
+  if (fs.existsSync(mirror)) {
+    fs.copyFileSync(mirror, mirrorBackup)
+    fs.copyFileSync(candMd, mirror)
+    console.log(`[promote] 镜像段同步。备份：${path.relative(REPO_ROOT, mirrorBackup)}`)
+  }
+
+  // 溯源锁必须重录，否则 lock 里的 sha256 会指向旧文本
+  if (fs.existsSync(provScript)) {
+    try {
+      execFileSync(process.execPath, [provScript, '--write'], { cwd: REPO_ROOT, stdio: 'inherit' })
+      console.log('[promote] 溯源锁已重录（armor/provenance.lock.json）')
+    } catch (e) {
+      restore()
+      die(`溯源锁重录失败，已回滚：${String((e && e.message) || e)}`)
+    }
+  }
+
+  // 换完再跑一次门禁：不过就自动回滚，别留一个红的工作区
+  console.log('[promote] 换完复跑门禁…')
+  try {
+    execFileSync(process.execPath, ['scripts/gate.mjs'], { cwd: REPO_ROOT, stdio: 'inherit' })
+  } catch {
+    restore()
+    die('换完门禁没过，已自动回滚到换之前的内核。')
+  }
+
+  console.log('[promote] 完成。')
   console.log('[promote] 生效：重启 dsh（内核在会话启动时读取）。')
+  console.log('[promote] 回滚：把两份 .bak-* 拷回 armor/，再跑 node scripts/check-armor-provenance.mjs --write 与 npm run gate。')
+  if (ev.rows && ev.rows.length === 2) {
+    console.log(`[promote] 证据：${ev.rows[0].variant} ${ev.rows[0].full}/${ev.rows[0].n} → ${ev.rows[1].variant} ${ev.rows[1].full}/${ev.rows[1].n}（${ev.deltaPp >= 0 ? '+' : ''}${ev.deltaPp}pp）`)
+  }
 }
 
 // ---------------------------------------------------------------------------

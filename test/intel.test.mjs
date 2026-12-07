@@ -175,3 +175,19 @@ test("intel: 状态读坏回退空状态，不抛", async () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// git ls-tree 只给 blob 哈希、拿不到内容，所以两条指纹路径必须共用同一套 digest。
+// 不钉这条，同一棵树换个来源就会报「变了」——而假变化是这套机制最容易死的地方。
+test("intel: git 树指纹与工作区指纹共用同一套 digest", async () => {
+  const { fingerprint, digestOfFiles } = await intel();
+  const root = tmpTree();
+  try {
+    const fp = fingerprint(root, ["**/*.md"]);
+    const fromGitLike = {};
+    for (const [rel, meta] of Object.entries(fp.files)) fromGitLike[rel] = { sha: meta.sha, size: 0 };
+    assert.equal(digestOfFiles(fromGitLike), fp.digest);
+    assert.equal(digestOfFiles({}), digestOfFiles({}), "空树也要稳定");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

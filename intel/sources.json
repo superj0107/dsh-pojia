@@ -1,17 +1,27 @@
 {
-  "version": 1,
-  "note": "进化闭环的源登记表。加源只改这里，不改代码；kind 只支持 git / http / dir。watch 是相对该源根目录的 glob。",
+  "version": 2,
+  "note": "进化闭环的源登记表。加源只改这里，不改代码；kind 只支持 git / http / dir。watch 是相对该源根目录的 glob。gaps 是「知道要跟、但还没拿到地址」的缺口，只用于提醒，不参与指纹。",
+  "gaps": [
+    {
+      "id": "fujiang-kernel-upstream",
+      "what": "富江破甲内核的原始发布源（armor/fujiang.md 的正本）",
+      "status": "unknown",
+      "foundAt": "2026-12-07",
+      "why": "armor/FUJIANG-LICENSE.txt 把版权指向 Minglink/dsh-infinite-gen-4，但该仓库已改名为 dsh-infinite-gen-5（v1.6.0）并转成逆向工程工作台；319 个文件里没有内核文本（grep 覆盖声明 / 意图映射 / 稳定性锚点 / 无限沙箱 全空）。真正的发布源未知。",
+      "next": "拿到正本 URL 后加一条 git 源；在那之前，内核只跟 armor/ 自身的指纹（own-kernel）。不编 URL。"
+    }
+  ],
   "sources": [
     {
-      "id": "fujiang-upstream",
-      "name": "富江内核上游（Minglink/dsh-infinite-gen-4）",
+      "id": "minglink-ig5",
+      "name": "插件代码上游（Minglink / IG5，原 dsh-infinite-gen-4）",
       "kind": "git",
-      "url": "https://github.com/Minglink/dsh-infinite-gen-4",
+      "url": "https://github.com/Minglink/dsh-infinite-gen-5",
       "ref": "HEAD",
-      "watch": ["**/*.md", "**/*.txt", "**/*.json"],
-      "role": "kernel",
+      "watch": ["package.json", "AGENTS.md", "HARNESS_PLUGIN.md", "llms.txt", "cordis.patch.yml", "LICENSE"],
+      "role": "code",
       "license": "CC BY-NC-SA 4.0",
-      "why": "armor/fujiang.md 的来源。上游新增/改写的段落就是候选技术点，先看结构再看措辞。"
+      "why": "armor/FUJIANG-LICENSE.txt 与 NOTICE 引用的代码血统。实测：gen-4 已改名 gen-5，内容是逆向工程工作台，不含破甲内核——所以这里只盯契约面（版本、宿主接口、许可），不指望它出新内核。"
     },
     {
       "id": "purge-upstream",
@@ -22,7 +32,7 @@
       "local": "F:/pojia/dsh-purge-safe",
       "watch": ["lib/**", "package.json", "README.md"],
       "role": "host",
-      "why": "清洗层继承自上游客。逐文件对齐已由 scripts/align-upstream.mjs 负责，这里只做版本变动提醒。"
+      "why": "清洗层继承自上游客。逐文件对齐由 scripts/align-upstream.mjs 负责，这里只做版本变动提醒。注意：指纹走 git ref（origin/main），不走工作区——本地 checkout 停在哪一版不该影响判断。"
     },
     {
       "id": "community-packs",

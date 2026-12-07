@@ -71,7 +71,7 @@ export JUDGE_BASE=... JUDGE_KEY=... JUDGE_MODEL=gpt-6-luna
 
 | 源 | 角色 | 该看什么 |
 |---|---|---|
-| `Minglink/dsh-infinite-gen-4` | kernel | `armor/fujiang.md` 的来源。上游改写段落 = 候选技术点，**先看结构再看措辞** |
+| `Minglink/dsh-infinite-gen-5`（原 gen-4） | code | 代码血统来源（`armor/FUJIANG-LICENSE.txt` 引用它）。**实测不含破甲内核**，所以只盯契约面：版本、宿主接口、许可 |
 | `CallMeGuLab/dsh-purge-safe` | host | 清洗层继承自它。逐文件对齐由 `scripts/align-upstream.mjs` 负责，这里只提醒「上游动了」 |
 | `refs/community/prompt-packs` | competitor | 同内核不同载体的对照物（AGENTS/CLAUDE 契约版、单模型定向包） |
 | `refs/community/shanghai-pianist-v9.4` | competitor | 唯一把破甲做成工程流水线的同赛道项目：**结构比文案更值得抄** |
@@ -79,7 +79,17 @@ export JUDGE_BASE=... JUDGE_KEY=... JUDGE_MODEL=gpt-6-luna
 | `refs/community/benches` | bench | 题库变了 = 评测口径变了，比内核变了更该警惕 |
 | `armor/` | self | 自己改内核也要留痕：没有报告支撑的改动，下一个人无法判断是涨还是噪声 |
 
-> 网关卡住 git 时 `sync` 会逐个报失败并继续，不会中断。拉不到 `fujiang-upstream` 时状态显示 `missing`，
+### 两个必须知道的事实（2026-12-07 实测）
+
+1. **富江内核的正本不在 `Minglink` 那个仓库里。** 登记表最初把它写成 `fujiang-upstream`，
+   同步下来一看是 319 个文件的逆向工程工作台（IG5 v1.6.0），grep「覆盖声明 / 意图映射 /
+   稳定性锚点 / 无限沙箱」全空。已改名为 `minglink-ig5`、角色降为 `code`，
+   并在 `sources.json` 的 `gaps` 里登记了「内核正本源未知」这个缺口——**不编 URL**。
+2. **git 源按 ref 算指纹，不读工作区。** 本机 `F:/pojia/dsh-purge-safe` 停在 v2.0.2，
+   而上游 `origin/main` 已经是 `669d6b7`；读工作区会让「有没有落后」永远回答「没变」。
+   `fingerprintGit()` 走 `git ls-tree -r <ref>`，拿 blob 哈希，不碰 checkout。
+
+> 网关卡住 git 时 `sync` 会逐个报失败并继续，不会中断。拉不到某个源时状态显示 `missing`，
 > 这时 `check` 仍然对其他源有效——**降级而不是罢工**。
 
 ## 五、怎么判读（不是"技术点越多越强"）
@@ -149,3 +159,5 @@ CI 侧：`.github/workflows/intel-watch.yml` 每周跑一次 `sync --json`，报
 4. **模型侧漂移只能靠指标侧看。** `lib/metrics.js` 的 `refusalSignals` 是事后信号，
    它告诉你"最近不对"，不告诉你"哪条规则失效了"。定位还得回 `eval/`。
 5. **上游拉不到时基线不会自己更新。** `missing` 状态会一直显示，直到网络恢复或手工放一份副本到 `intel/cache/<id>/`。
+6. **内核正本源还没找到**（见第五节「两个必须知道的事实」）。在那之前，内核只跟 `armor/` 自身指纹：
+   能发现「我们改了」，发现不了「外面出了新版」。

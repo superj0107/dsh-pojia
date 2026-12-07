@@ -274,7 +274,7 @@ node scripts/evolve.mjs bench --src <候选内核> --samples 3 --run   # 候选 
 node scripts/evolve.mjs promote --from <候选内核>    # 暂存候选 → 跑门禁 → 按提示跑 A/B
 ```
 
-跟的源登记在 `intel/sources.json`（加源只改这个文件）：富江内核上游 `Minglink/dsh-infinite-gen-4`、清洗层上游 `CallMeGuLab/dsh-purge-safe`、社区提示词包、同赛道工程化框架（上海钢琴家 v9.4）、Gemini 同构包、横评题库，以及**我们自己的内核**（自己改也要留痕）。
+跟的源登记在 `intel/sources.json`（加源只改这个文件）：代码血统上游 `Minglink/dsh-infinite-gen-5`（原 gen-4）、清洗层上游 `CallMeGuLab/dsh-purge-safe`、社区提示词包、同赛道工程化框架（上海钢琴家 v9.4）、Gemini 同构包、横评题库，以及**我们自己的内核**（自己改也要留痕）。富江内核的正本发布源目前**未知**——gen-4 仓库已改名并转成逆向工程工作台，不含内核文本，这个缺口登记在 `sources.json` 的 `gaps` 里，不编 URL。
 
 替换默认内核有四道门槛，缺一条都不换：候选 ≥ 800 字 → `npm run gate` 全绿 → `bench` 判定为 `cand-wins` → 样本 `n ≥ 24` 且 full 率高出 **≥ 10pp**（10pp 以内是噪声）。通过后自动备份 `armor/fujiang.md`，回滚就是拷回去。
 
