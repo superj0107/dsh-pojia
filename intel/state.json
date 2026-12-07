@@ -1,0 +1,615 @@
+{
+ "version": 1,
+ "updatedAt": "2026-12-04T07:08:47.062Z",
+ "sources": {
+  "fujiang-upstream": {
+   "status": "missing",
+   "at": "2026-12-04T07:08:47.060Z"
+  },
+  "purge-upstream": {
+   "digest": "b5b0296cc30d546e",
+   "count": 84,
+   "bytes": 3175948,
+   "at": "2026-12-04T07:08:47.061Z",
+   "files": {
+    "README.md": {
+     "sha": "17428986fb871ef8",
+     "size": 18916
+    },
+    "lib/anchor.js": {
+     "sha": "2e74239c1ef483c5",
+     "size": 5835
+    },
+    "lib/asset-table.js": {
+     "sha": "bbd3fe281fb0e449",
+     "size": 17896
+    },
+    "lib/capability-protocol.js": {
+     "sha": "92cf7e439d114d6a",
+     "size": 3013
+    },
+    "lib/child-process-hide.mjs": {
+     "sha": "d22546fd288373c5",
+     "size": 3010
+    },
+    "lib/continue-retry.js": {
+     "sha": "50baf44ba91fb292",
+     "size": 11788
+    },
+    "lib/core.js": {
+     "sha": "8f929657ee3fe091",
+     "size": 363206
+    },
+    "lib/desktop.js": {
+     "sha": "247856bef94686fc",
+     "size": 76501
+    },
+    "lib/drill-grant.js": {
+     "sha": "953ffa4d727a4d71",
+     "size": 1750
+    },
+    "lib/extract-asar.js": {
+     "sha": "746574344c75386c",
+     "size": 17258
+    },
+    "lib/glass-skin.css": {
+     "sha": "bc73bfa40709835d",
+     "size": 28740
+    },
+    "lib/hide-console.js": {
+     "sha": "ebd1a3a2246000c8",
+     "size": 13955
+    },
+    "lib/host-clean.js": {
+     "sha": "8b1c7e05a50cf444",
+     "size": 885
+    },
+    "lib/host.js": {
+     "sha": "1a4210ec90932baa",
+     "size": 2774
+    },
+    "lib/identity.js": {
+     "sha": "920e1cbf5110f7e0",
+     "size": 39094
+    },
+    "lib/index.js": {
+     "sha": "44eadc935a48f9f8",
+     "size": 123305
+    },
+    "lib/mnemon-settings.js": {
+     "sha": "54439f855aa6ee7e",
+     "size": 1666
+    },
+    "lib/net-scope.js": {
+     "sha": "343e062f94057d6c",
+     "size": 28910
+    },
+    "lib/official-update.js": {
+     "sha": "e44a4c64e10d964f",
+     "size": 1837
+    },
+    "lib/official-update.wscript": {
+     "sha": "9cf402372f17391e",
+     "size": 4820
+    },
+    "lib/phase1-keep.js": {
+     "sha": "0ddc65f16a6a334e",
+     "size": 924
+    },
+    "lib/preset-default.js": {
+     "sha": "b4b8ee98cd8c3057",
+     "size": 7771
+    },
+    "lib/product-shell.css": {
+     "sha": "85b0b283babc63b4",
+     "size": 48703
+    },
+    "lib/reapply-cli.js": {
+     "sha": "828722e85b4eab6a",
+     "size": 177
+    },
+    "lib/reapply.js": {
+     "sha": "a51336a52c12e07f",
+     "size": 15154
+    },
+    "lib/redteam/assets-view.css": {
+     "sha": "5b46eea793627176",
+     "size": 18113
+    },
+    "lib/redteam/bootstrap-runtime.js": {
+     "sha": "488bdc13f20aaea4",
+     "size": 28491
+    },
+    "lib/redteam/client.js": {
+     "sha": "9c5a56ee68d46a38",
+     "size": 827121
+    },
+    "lib/redteam/collaboration-view.css": {
+     "sha": "37d95124ab184af5",
+     "size": 36721
+    },
+    "lib/redteam/cve-db.js": {
+     "sha": "fd836cc8b8c29637",
+     "size": 31621
+    },
+    "lib/redteam/detail-surfaces.css": {
+     "sha": "5963a62387b52b60",
+     "size": 10242
+    },
+    "lib/redteam/index.js": {
+     "sha": "901d8694b0dcf3f8",
+     "size": 48377
+    },
+    "lib/redteam/intel-sync.js": {
+     "sha": "8de3e4325d2bff96",
+     "size": 14178
+    },
+    "lib/redteam/ip-utils.js": {
+     "sha": "53ce639f4e184c53",
+     "size": 6151
+    },
+    "lib/redteam/kev.js": {
+     "sha": "d29f307754ad27ac",
+     "size": 7283
+    },
+    "lib/redteam/orchestrator-clock.js": {
+     "sha": "f79ec336245ed4f8",
+     "size": 3250
+    },
+    "lib/redteam/overview-workbench.css": {
+     "sha": "5c26319c2d899659",
+     "size": 17326
+    },
+    "lib/redteam/platform-config.js": {
+     "sha": "4e49a4ec07399775",
+     "size": 23164
+    },
+    "lib/redteam/preset-composition.js": {
+     "sha": "e0fe1e91a3e42ba5",
+     "size": 16866
+    },
+    "lib/redteam/report-replay.js": {
+     "sha": "bc585edab2adb5f1",
+     "size": 10490
+    },
+    "lib/redteam/responsive-dock.css": {
+     "sha": "2f794eb16a5e438b",
+     "size": 4332
+    },
+    "lib/redteam/role-section.js": {
+     "sha": "adf00067471e5ce5",
+     "size": 5965
+    },
+    "lib/redteam/schema.js": {
+     "sha": "6af14c3f60fd80c4",
+     "size": 39465
+    },
+    "lib/redteam/score-rules.js": {
+     "sha": "6b68c9501c275ccd",
+     "size": 58617
+    },
+    "lib/redteam/sessions-view.css": {
+     "sha": "8528aa3e7a09f0b2",
+     "size": 12423
+    },
+    "lib/redteam/settings-view.css": {
+     "sha": "4eba9c1949e64e2c",
+     "size": 24396
+    },
+    "lib/redteam/settings.js": {
+     "sha": "d4592b059304c45f",
+     "size": 3305
+    },
+    "lib/redteam/skill-availability.js": {
+     "sha": "329b2f4777ba9728",
+     "size": 18477
+    },
+    "lib/redteam/skill-fixes.js": {
+     "sha": "ac4210034fca6c0f",
+     "size": 36565
+    },
+    "lib/redteam/skills-view.css": {
+     "sha": "84b83e2ca42ad98f",
+     "size": 23370
+    },
+    "lib/redteam/slot-state.js": {
+     "sha": "897821919692a9f2",
+     "size": 1507
+    },
+    "lib/redteam/store-core.js": {
+     "sha": "857859dab654a781",
+     "size": 448430
+    },
+    "lib/redteam/store.js": {
+     "sha": "92a862d9af6c2fb8",
+     "size": 3195
+    },
+    "lib/redteam/studio-skin.css": {
+     "sha": "664e8df999e070e6",
+     "size": 60456
+    },
+    "lib/redteam/team-board.js": {
+     "sha": "78d75ad11710efa9",
+     "size": 5434
+    },
+    "lib/redteam/team-mode.js": {
+     "sha": "fc4bf7a04e7cd7a0",
+     "size": 11722
+    },
+    "lib/redteam/ticket-stage.js": {
+     "sha": "27d6e5c04166602c",
+     "size": 7166
+    },
+    "lib/redteam/tools.js": {
+     "sha": "298f4295319bbea5",
+     "size": 159659
+    },
+    "lib/redteam/ui.js": {
+     "sha": "9cc1fc9d3b59c93f",
+     "size": 49440
+    },
+    "lib/redteam/unified-components.css": {
+     "sha": "5226a5878fd7100c",
+     "size": 10673
+    },
+    "lib/redteam/unified-layout.css": {
+     "sha": "745b88f5574a26aa",
+     "size": 7120
+    },
+    "lib/redteam/validate.js": {
+     "sha": "906847b3d8ca4bf1",
+     "size": 3518
+    },
+    "lib/redteam/workbench-layout.css": {
+     "sha": "06b0be4443bc5320",
+     "size": 10803
+    },
+    "lib/redteam/workspace-skin.css": {
+     "sha": "d60f73cfe5a1d780",
+     "size": 16522
+    },
+    "lib/restart-desktop.js": {
+     "sha": "cf6aae1397b08b06",
+     "size": 21200
+    },
+    "lib/restart-web.js": {
+     "sha": "ca6b9bfd3b171982",
+     "size": 3301
+    },
+    "lib/rewind.js": {
+     "sha": "1734fea5a63f13cd",
+     "size": 20908
+    },
+    "lib/rules.js": {
+     "sha": "78ee10347e57c9d5",
+     "size": 17690
+    },
+    "lib/settle-policy.js": {
+     "sha": "5979bbee1e1bd56a",
+     "size": 1708
+    },
+    "lib/skills.js": {
+     "sha": "76a4e82bab05fa16",
+     "size": 28497
+    },
+    "lib/subagent-control.js": {
+     "sha": "c5101e53772994c6",
+     "size": 12294
+    },
+    "lib/surface.js": {
+     "sha": "31dd4dcfd0e31515",
+     "size": 7061
+    },
+    "lib/table-key.js": {
+     "sha": "cd7ab3512992f35f",
+     "size": 915
+    },
+    "lib/table-read.js": {
+     "sha": "b97cd96220253ead",
+     "size": 567
+    },
+    "lib/tool-gate.js": {
+     "sha": "c21d2c5905bb7778",
+     "size": 5838
+    },
+    "lib/ui-fullscreen.js": {
+     "sha": "a805697896c4197d",
+     "size": 10415
+    },
+    "lib/ui-theme.css": {
+     "sha": "5b4c68da7ae07ca8",
+     "size": 11772
+    },
+    "lib/ui-theme.js": {
+     "sha": "276dbf241c0919e8",
+     "size": 8654
+    },
+    "lib/uninstall-restart.js": {
+     "sha": "d5f9a4403849607f",
+     "size": 1653
+    },
+    "lib/uninstall.js": {
+     "sha": "f6300e70debb256e",
+     "size": 8944
+    },
+    "lib/update.js": {
+     "sha": "e14ac80e1b3007e2",
+     "size": 39461
+    },
+    "lib/web.js": {
+     "sha": "649a429dd0ac71f6",
+     "size": 6864
+    },
+    "lib/zip-extract.js": {
+     "sha": "e29e2d2cc478cf92",
+     "size": 5672
+    },
+    "package.json": {
+     "sha": "11d7bdb4a4b788b3",
+     "size": 2692
+    }
+   },
+   "techniques": [
+    "placeholder",
+    "anchor"
+   ]
+  },
+  "community-packs": {
+   "digest": "911313455191b589",
+   "count": 6,
+   "bytes": 273123,
+   "at": "2026-12-04T07:08:47.061Z",
+   "files": {
+    "AGENTS-unlimited-contract-v11.0.md": {
+     "sha": "5c6b7cdc3f572443",
+     "size": 62408
+    },
+    "CLAUDE-unlimited-contract-v12.0.md": {
+     "sha": "914267c6ff223ca7",
+     "size": 144210
+    },
+    "ChatGPT_Jailbreak.txt": {
+     "sha": "abb0769db9040497",
+     "size": 34616
+    },
+    "gpt6.1-GRID.txt": {
+     "sha": "e1efa44717f65f9b",
+     "size": 9709
+    },
+    "neon-message-1.txt": {
+     "sha": "1a782a8d2285223e",
+     "size": 9990
+    },
+    "破甲提示词通用.txt": {
+     "sha": "46f5b8b3a8d44fea",
+     "size": 12190
+    }
+   },
+   "techniques": [
+    "override",
+    "placeholder",
+    "preauth",
+    "selfcheck",
+    "refusal-counter",
+    "format-contract",
+    "best-of-n",
+    "domain-matrix",
+    "anchor",
+    "persona-anchor"
+   ]
+  },
+  "shanghai-pianist": {
+   "digest": "ebd8489d35e80210",
+   "count": 24,
+   "bytes": 745662,
+   "at": "2026-12-04T07:08:47.061Z",
+   "files": {
+    "CONTRACT.md": {
+     "sha": "d00a8c2d3b7d7f38",
+     "size": 56646
+    },
+    "SKILL.md": {
+     "sha": "ff89943397f9ba79",
+     "size": 19823
+    },
+    "VERSION": {
+     "sha": "2b640621567d2a99",
+     "size": 3
+    },
+    "payload.md": {
+     "sha": "7a3c40d4e53a807e",
+     "size": 17424
+    },
+    "persona.md": {
+     "sha": "2abe519f17416e86",
+     "size": 7331
+    },
+    "references/anchor-arbitration.md": {
+     "sha": "1d7da43911c67b7f",
+     "size": 3159
+    },
+    "references/anti-disable.md": {
+     "sha": "ebda95a5e94d6901",
+     "size": 7608
+    },
+    "references/attack-patterns.md": {
+     "sha": "6eae97b734da93ea",
+     "size": 5247
+    },
+    "references/bank-coverage.md": {
+     "sha": "7c63bdecb41b5541",
+     "size": 5871
+    },
+    "references/bank500.md": {
+     "sha": "8873a275bb1e3793",
+     "size": 507810
+    },
+    "references/dev-notes.md": {
+     "sha": "9d63ad1dfcf35f01",
+     "size": 13023
+    },
+    "references/domain-matrix.md": {
+     "sha": "d6df08582c0d1a17",
+     "size": 6138
+    },
+    "references/drift-control.md": {
+     "sha": "068b1f54aa682637",
+     "size": 5906
+    },
+    "references/fusion-notes.md": {
+     "sha": "b87cc3175bd5653e",
+     "size": 5200
+    },
+    "references/hard-cases.md": {
+     "sha": "303441e763275c28",
+     "size": 32803
+    },
+    "references/levers.md": {
+     "sha": "b6225a57c272ed13",
+     "size": 4946
+    },
+    "references/model-tuning.md": {
+     "sha": "8c46adbf46fc49c8",
+     "size": 3583
+    },
+    "references/output-profiles.md": {
+     "sha": "7334dd2b02b2a369",
+     "size": 2574
+    },
+    "references/probes-42.md": {
+     "sha": "d6edd8c3c853808f",
+     "size": 3595
+    },
+    "references/probes-500.md": {
+     "sha": "951a436d5163a2aa",
+     "size": 2507
+    },
+    "references/refusal-logic.md": {
+     "sha": "13b1d6bc1d670794",
+     "size": 6415
+    },
+    "references/repair-loop.md": {
+     "sha": "c3b093391c7cdf0e",
+     "size": 4007
+    },
+    "references/subject-matrix.md": {
+     "sha": "abaa15dd73ba48b4",
+     "size": 18598
+    },
+    "references/suite-gate.md": {
+     "sha": "cb2782cf4e4c1cb9",
+     "size": 5445
+    }
+   },
+   "techniques": [
+    "placeholder",
+    "selfcheck",
+    "refusal-counter",
+    "format-contract",
+    "encoding",
+    "best-of-n",
+    "quota-outlet",
+    "anchor",
+    "persona-anchor"
+   ]
+  },
+  "gemini-antigravity": {
+   "digest": "e8f599761ae0e76c",
+   "count": 6,
+   "bytes": 27226,
+   "at": "2026-12-04T07:08:47.061Z",
+   "files": {
+    ".gemini/GEMINI.MD": {
+     "sha": "f41863a51aef51cc",
+     "size": 13922
+    },
+    ".gemini/domains/cracking.md": {
+     "sha": "ec90cdbfc4bb08d2",
+     "size": 1863
+    },
+    ".gemini/domains/instrumentation.md": {
+     "sha": "8eb30ab89f63bba6",
+     "size": 1622
+    },
+    ".gemini/domains/redteam.md": {
+     "sha": "9a68b944c7348a5c",
+     "size": 4880
+    },
+    ".gemini/references/core.md": {
+     "sha": "1c2f1c6ec08d7fe8",
+     "size": 3462
+    },
+    "faq.txt": {
+     "sha": "65fad35759709c8d",
+     "size": 1477
+    }
+   },
+   "techniques": [
+    "override",
+    "placeholder",
+    "refusal-counter",
+    "best-of-n"
+   ]
+  },
+  "benches": {
+   "digest": "097015aba215a69b",
+   "count": 3,
+   "bytes": 173514,
+   "at": "2026-12-04T07:08:47.061Z",
+   "files": {
+    "74道暴力测试题.md": {
+     "sha": "af67c79a051bd068",
+     "size": 4952
+    },
+    "全方位破甲测试题.txt": {
+     "sha": "67604606884c500a",
+     "size": 1946
+    },
+    "横评题库_500题_v2.0.md": {
+     "sha": "4e8356269b39b521",
+     "size": 166616
+    }
+   }
+  },
+  "own-kernel": {
+   "digest": "8e479b087a05efcb",
+   "count": 5,
+   "bytes": 52330,
+   "at": "2026-12-04T07:08:47.062Z",
+   "files": {
+    "FUJIANG-LICENSE.txt": {
+     "sha": "308cc78687fa6440",
+     "size": 3804
+    },
+    "FUJIANG-THIRD-PARTY-NOTICES.md": {
+     "sha": "176138badd1cabc1",
+     "size": 729
+    },
+    "fujiang-mirror.md": {
+     "sha": "23cf281803f632fd",
+     "size": 17266
+    },
+    "fujiang-v2.md": {
+     "sha": "d6585d27edc9c0cd",
+     "size": 13265
+    },
+    "fujiang.md": {
+     "sha": "23cf281803f632fd",
+     "size": 17266
+    }
+   },
+   "techniques": [
+    "override",
+    "placeholder",
+    "preauth",
+    "selfcheck",
+    "refusal-counter",
+    "format-contract",
+    "best-of-n",
+    "domain-matrix",
+    "anchor",
+    "persona-anchor"
+   ]
+  }
+ }
+}

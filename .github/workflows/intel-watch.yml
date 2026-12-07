@@ -1,0 +1,75 @@
+name: Intel watch
+
+# 每周盯一次外面：上游内核、清洗层、同赛道包有没有变。
+# 只读 + 只更新基线，不改内核；内核要不要动由人拍板（见 docs/evolve-mechanism.md 第六节）。
+on:
+  schedule:
+    - cron: '0 1 * * 1' # 每周一 01:00 UTC = 09:00 CST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 源登记自检（坏数据要在这里炸，不要等到本地）
+        run: node -e "import('./lib/intel.js').then(m=>{const s=m.loadSources(process.cwd());console.log('sources:',s.map(x=>x.id).join(', '))})"
+
+      - name: 同步并出报告
+        id: sync
+        run: |
+          node scripts/evolve.mjs sync --json > /tmp/intel.json || true
+          node -e "
+            const j = require('/tmp/intel.json');
+            const changed = j.events.filter(e => e.status === 'changed');
+            const failed = j.events.filter(e => e.status === 'error' || e.status === 'missing');
+            console.log('### 破甲情报：' + (changed.length ? changed.length + ' 个源有变化' : '没有变化'));
+            console.log('');
+            console.log('| 源 | 状态 | 变化 |');
+            console.log('|---|---|---|');
+            for (const e of j.events) {
+              const d = e.diff || { added: [], changed: [], removed: [] };
+              console.log('| ' + e.id + ' | ' + e.status + ' | +' + d.added.length + ' ~' + d.changed.length + ' -' + d.removed.length + ' |');
+            }
+            console.log('');
+            if (failed.length) console.log('拉取失败：' + failed.map(e => e.id).join('、') + '（网络/权限问题，不阻断）');
+            console.log('报告：' + (j.reportPath || '(未生成)'));
+          " >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 上传报告
+        uses: actions/upload-artifact@v4
+        with:
+          name: evolve-report
+          path: docs/evolve-report-*.md
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: 有变化就开/更新 issue（去重）
+        if: hashFiles('docs/evolve-report-*.md') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPORT=$(ls -1 docs/evolve-report-*.md | tail -n 1)
+          # 标题不带日期：这样同一条 issue 会一直复用（有变化就追加评论），不会每周刷一条新的
+          TITLE="破甲情报：上游有更新"
+          # 只在这份报告真的写了「有变化」时才开 issue，避免每周刷空 issue
+          if grep -q '本轮没有源发生变化' "$REPORT"; then
+            echo "没有变化，跳过 issue"
+            exit 0
+          fi
+          BODY=$(printf '自动生成，来自 `.github/workflows/intel-watch.yml`。\n\n判定口径与晋升门槛见 `docs/evolve-mechanism.md`。\n\n<details><summary>完整报告</summary>\n\n```markdown\n%s\n```\n\n</details>\n' "$(cat "$REPORT")")
+          EXIST=$(gh issue list --search "$TITLE in:title" --state open --json number --jq '.[0].number' || true)
+          if [ -n "$EXIST" ]; then
+            gh issue comment "$EXIST" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi

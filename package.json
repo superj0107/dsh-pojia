@@ -35,6 +35,8 @@
     "!lib/default-prompt-inject.en.md",
     "bin",
     "docs",
+    "intel",
+    "!intel/cache",
     "examples",
     "!docs/agents",
     "presets",
@@ -71,7 +73,9 @@
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
     "build:client": "node scripts/build-client.mjs",
     "test": "node scripts/run-tests.mjs",
-    "gate": "node scripts/gate.mjs"
+    "gate": "node scripts/gate.mjs",
+    "evolve": "node scripts/evolve.mjs",
+    "intel": "node scripts/evolve.mjs check"
   },
   "license": "CC-BY-NC-SA-4.0",
   "keywords": [

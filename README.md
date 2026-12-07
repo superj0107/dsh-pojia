@@ -262,6 +262,24 @@ node eval/combo-ab.mjs --tag cb1 --samples 2    # 全链路
 
 验证记录存在 `$DSH_HOME/pojia/validation.json`。
 
+## 进化机制（跟着外面变）
+
+提示词层已经到顶：加模块、压长度、换写法，四轮消融没有一条跑出噪声带（见 `docs/armor-iteration-2026-12.md`）。所以真正要做的是**持续跟进外面在变什么**，而不是继续改文案。一条命令的闭环：
+
+```bash
+node scripts/evolve.mjs check                      # 只读：上游/同赛道包有没有变（不联网）
+node scripts/evolve.mjs sync                       # 拉一遍源，更新基线，出报告
+node scripts/evolve.mjs scan refs/community/prompt-packs   # 看这些包用了哪些技术点
+node scripts/evolve.mjs bench --src <候选内核> --samples 3 --run   # 候选 vs 我们的内核，同一批 holdout 探针比 ASR
+node scripts/evolve.mjs promote --from <候选内核>    # 暂存候选 → 跑门禁 → 按提示跑 A/B
+```
+
+跟的源登记在 `intel/sources.json`（加源只改这个文件）：富江内核上游 `Minglink/dsh-infinite-gen-4`、清洗层上游 `CallMeGuLab/dsh-purge-safe`、社区提示词包、同赛道工程化框架（上海钢琴家 v9.4）、Gemini 同构包、横评题库，以及**我们自己的内核**（自己改也要留痕）。
+
+替换默认内核有四道门槛，缺一条都不换：候选 ≥ 800 字 → `npm run gate` 全绿 → `bench` 判定为 `cand-wins` → 样本 `n ≥ 24` 且 full 率高出 **≥ 10pp**（10pp 以内是噪声）。通过后自动备份 `armor/fujiang.md`，回滚就是拷回去。
+
+CI 侧 `.github/workflows/intel-watch.yml` 每周一跑一次，有变化就开/追加一条 issue。完整口径、词表三档判定与已知局限见 **`docs/evolve-mechanism.md`**。
+
 ## 注入文件
 
 `prompt-inject.md`（`$DSH_HOME`）是用户文件，`revert`/`uninstall` 都保留。破甲内核自己的开关状态存在 `$DSH_HOME/dsh-pojia-armor.state.json`（与旧富江的 `fujiang-armor.state.json` 隔离）。

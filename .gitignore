@@ -3,7 +3,11 @@ node_modules/
 *.tgz
 # 安装包解出的目录（CI / 本地打包产物，不入库）
 /dsh-pojia-*-installer/
-/intel/
+# 进化闭环：源登记（sources.json）与基线（state.json）要入库，别人才能接着比；
+# 拉下来的上游副本不入库（会很大，而且随时可重拉）。
+/intel/cache/
+# 每次 sync 出的报告是运行产物（CI 走 artifact），不入库
+docs/evolve-report-*.md
 npm-debug.log*
 *.log
 .DS_Store

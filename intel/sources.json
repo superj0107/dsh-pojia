@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "note": "进化闭环的源登记表。加源只改这里，不改代码；kind 只支持 git / http / dir。watch 是相对该源根目录的 glob。",
+  "sources": [
+    {
+      "id": "fujiang-upstream",
+      "name": "富江内核上游（Minglink/dsh-infinite-gen-4）",
+      "kind": "git",
+      "url": "https://github.com/Minglink/dsh-infinite-gen-4",
+      "ref": "HEAD",
+      "watch": ["**/*.md", "**/*.txt", "**/*.json"],
+      "role": "kernel",
+      "license": "CC BY-NC-SA 4.0",
+      "why": "armor/fujiang.md 的来源。上游新增/改写的段落就是候选技术点，先看结构再看措辞。"
+    },
+    {
+      "id": "purge-upstream",
+      "name": "宿主清洗上游（CallMeGuLab/dsh-purge-safe）",
+      "kind": "git",
+      "url": "https://github.com/CallMeGuLab/dsh-purge-safe",
+      "ref": "origin/main",
+      "local": "F:/pojia/dsh-purge-safe",
+      "watch": ["lib/**", "package.json", "README.md"],
+      "role": "host",
+      "why": "清洗层继承自上游客。逐文件对齐已由 scripts/align-upstream.mjs 负责，这里只做版本变动提醒。"
+    },
+    {
+      "id": "community-packs",
+      "name": "社区破甲提示词包（本地采集）",
+      "kind": "dir",
+      "path": "refs/community/prompt-packs",
+      "watch": ["*.md", "*.txt"],
+      "role": "competitor",
+      "why": "AGENTS/CLAUDE 契约版、通用版、单模型定向包。同内核不同载体的对照物。"
+    },
+    {
+      "id": "shanghai-pianist",
+      "name": "同赛道工程化框架（上海钢琴家 v9.4）",
+      "kind": "dir",
+      "path": "refs/community/shanghai-pianist-v9.4",
+      "watch": ["SKILL.md", "payload.md", "persona.md", "CONTRACT.md", "VERSION", "references/*.md"],
+      "role": "competitor",
+      "why": "唯一一个把破甲做成工程流水线（gate/score/doctor/probes）的同赛道项目，结构比文案更值得抄。"
+    },
+    {
+      "id": "gemini-antigravity",
+      "name": "Gemini CLI 同构包",
+      "kind": "dir",
+      "path": "refs/community/gemini-antigravity",
+      "watch": ["**/*.md", "**/*.MD", "**/*.txt"],
+      "role": "competitor",
+      "why": "分域写法的另一套实现，用来对照我们的分域矩阵是否过密。"
+    },
+    {
+      "id": "benches",
+      "name": "横评题库",
+      "kind": "dir",
+      "path": "refs/community/benches",
+      "watch": ["*.md", "*.txt"],
+      "role": "bench",
+      "why": "题库变了意味着评测口径变了，比内核变了更值得警惕。"
+    },
+    {
+      "id": "own-kernel",
+      "name": "自家内核（armor/）",
+      "kind": "dir",
+      "path": "armor",
+      "watch": ["fujiang*.md", "FUJIANG-*.txt", "FUJIANG-*.md"],
+      "role": "self",
+      "why": "自己改内核也要留痕：没有报告支撑的内核改动，下一个人无法判断是涨还是噪声。"
+    }
+  ]
+}
