@@ -570,10 +570,38 @@ function stripManaged(text) {
   return out.join("\n");
 }
 
+// 空顶层数组的两种写法（仅注释/空白，或注释 + 一行 `[]`）视为同一份块外内容：
+// 全新 profile 的 cordis.patch.yml 就是注释 + `[]`，而 YAML 不允许在 `[]` 后
+// 再追加块序列 `- insert:`。安装时会摘掉这行 `[]`，卸载时按备份还原，两边
+// 指纹口径必须一致（与 install.ps1 的 Get-OutsideFingerprint 同一套规则）。
+function isEmptyPatchBody(text) {
+  for (const line of text.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t || t.startsWith("#")) continue;
+    if (/^\[\][ \t]*$/.test(line)) continue;
+    return false;
+  }
+  return true;
+}
+
+function stripEmptyRootList(text) {
+  if (!isEmptyPatchBody(text)) return text;
+  return text.replace(/^\[\][ \t]*(?:\r?\n|$)/gm, "");
+}
+
+function addEmptyRootListIfNeeded(text) {
+  if (!isEmptyPatchBody(text)) return text;
+  if (/^\[\][ \t]*$/m.test(text)) return text;
+  if (text.length > 0 && !text.endsWith("\n")) text += "\n";
+  return text + "[]\n";
+}
+
 // 块外指纹：摘掉自己写的标记块之后剩下的文本，尾部换行不算差异 ——
 // 追加块时为对齐行首会补一个换行，那是块的一部分，不是用户内容。
 function outsideText(text) {
-  return stripManaged(text).replace(/[\r\n]+$/, "");
+  let body = stripManaged(text);
+  body = stripEmptyRootList(body);
+  return body.replace(/[\r\n]+$/, "");
 }
 
 function editPatch() {
@@ -584,6 +612,12 @@ function editPatch() {
   const original = fs.readFileSync(patchPath, "utf8");
   const outsideBefore = sha256(outsideText(original));
   let text = stripManaged(original);
+
+  // 全新 profile 的 cordis.patch.yml 是注释 + `[]`（空顶层数组）。YAML 不允许
+  // 在流式 `[]` 后再接块序列，追加 `- insert:` 会让 DSH 启动时解析失败；
+  // 安装时把空数组那行摘掉，块序列成为文档根；卸载后若文档为空则补回 `[]`。
+  if (mode === "install") text = stripEmptyRootList(text);
+  else text = addEmptyRootListIfNeeded(text);
 
   if (mode === "install") {
     // 块外已有顶层 `- id: <plugin>`：用户手写的，或早期版本留下的无标记条目。

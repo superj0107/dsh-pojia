@@ -36,6 +36,9 @@ has_no_managed_block() {
 has_no_legacy_marker() {
   node -e 'const fs=require("fs");const t=fs.readFileSync(process.argv[1],"utf8");const n=t.split("managed block (install.ps1)").length-1;process.exit(n===0?0:1);' "$1"
 }
+has_no_empty_root_list() {
+  node -e 'const fs=require("fs");const t=fs.readFileSync(process.argv[1],"utf8");process.exit(/^\[\][ \t]*$/m.test(t)?1:0);' "$1"
+}
 keeps_user_content() {
   node -e 'const fs=require("fs");const t=fs.readFileSync(process.argv[1],"utf8");process.exit(t.includes("id: keep-me")?0:1);' "$1"
 }
@@ -257,6 +260,52 @@ else
 fi
 check "安装结束后锁文件不残留" test ! -e "$prof4/.pojia-install.lock"
 check "安装本身成功了（bundle 已追加）" bash -c "grep -q 'dsh-pojia' '$prof4/package.json'"
+
+echo "== 8) 全新 profile 的空数组模板（[]）=="
+# 真机崩溃：全新 profile 的 cordis.patch.yml 是注释 + `[]`。YAML 不允许在 `[]`
+# 后接块序列 `- insert:`；必须先摘掉 `[]`，卸载时按备份还原回原文。
+home5="$tmp/dsh-home5"
+prof5="$home5/profiles/desktop"
+mkdir -p "$prof5"
+cat >"$prof5/package.json" <<'JSON'
+{
+  "name": "profile-desktop",
+  "dependencies": {},
+  "dsh": { "profile": { "bundles": [] } }
+}
+JSON
+cat >"$prof5/cordis.patch.yml" <<'YML'
+# overrides, disables, and insertions
+[]
+YML
+cp "$prof5/cordis.patch.yml" "$tmp/empty-patch.orig"
+if DSH_HOME="" bash "$root/install.sh" --dsh-home "$home5" --skip-pnpm-install >"$tmp/install8.log" 2>&1; then
+  printf '  ok   %s\n' "空数组模板安装不报错"
+else
+  printf '  FAIL %s\n' "空数组模板安装不报错" >&2
+  fails=$((fails + 1))
+  cat "$tmp/install8.log" >&2
+fi
+check "安装后不再有顶层 [] 行" has_no_empty_root_list "$prof5/cordis.patch.yml"
+check "安装后托管块恰好一份" has_managed_block_once "$prof5/cordis.patch.yml"
+check "安装后块序列成为文档根（- insert:）" grep -q '^- insert:$' "$prof5/cordis.patch.yml"
+check "安装后原有注释保留" grep -q '^# overrides, disables, and insertions$' "$prof5/cordis.patch.yml"
+if DSH_HOME="" bash "$root/install.sh" --dsh-home "$home5" --skip-pnpm-install >"$tmp/install8b.log" 2>&1; then
+  printf '  ok   %s\n' "空数组模板重复安装不报错（幂等）"
+else
+  printf '  FAIL %s\n' "空数组模板重复安装不报错（幂等）" >&2
+  fails=$((fails + 1))
+  cat "$tmp/install8b.log" >&2
+fi
+check "重复安装后托管块仍恰好一份" has_managed_block_once "$prof5/cordis.patch.yml"
+if bash "$root/uninstall.sh" --dsh-home "$home5" >"$tmp/uninstall8.log" 2>&1; then
+  printf '  ok   %s\n' "空数组模板卸载不报错"
+else
+  printf '  FAIL %s\n' "空数组模板卸载不报错" >&2
+  fails=$((fails + 1))
+  cat "$tmp/uninstall8.log" >&2
+fi
+check "卸载后逐字回到原文（含 []）" cmp -s "$tmp/empty-patch.orig" "$prof5/cordis.patch.yml"
 
 echo "== 4) 双击脚本齐备 =="
 for f in "点我一键安装-Windows.bat" "点我一键卸载-Windows.bat" "点我检查是否生效-Windows.bat" \

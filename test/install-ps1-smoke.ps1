@@ -260,6 +260,28 @@ try {
     $rStale = & $runInstall
     Assert-True ($rStale.Code -eq 0) '陈旧锁不影响安装（pid 已死自动回收）' $rStale.Text
     Assert-True (-not (Test-Path -LiteralPath $staleLock)) '安装结束后锁文件不残留'
+
+    # --- B8. 全新 profile 的空顶层数组 `[]`：安装后必须是合法块序列，卸载后逐字还原 ---
+    # 这是真机崩溃：cordis.patch.yml 是 `[]`，脚本直接追加 `- insert:` → YAML 解析失败，
+    # DSH 启动即 DesktopHostFatalError。必须先把 `[]` 摘掉（空数组 = 零条 patch）。
+    $emptyPatch = "# overrides, disables, and insertions`n[]`n"
+    [System.IO.File]::WriteAllText($pkgPath, $pkgOrig, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($patchPath, $emptyPatch, (New-Object System.Text.UTF8Encoding($false)))
+    Remove-Item -LiteralPath ($pkgPath + '.pojia.bak'), ($patchPath + '.pojia.bak') -Force -ErrorAction SilentlyContinue
+    $rEmpty = & $runInstall
+    Assert-True ($rEmpty.Code -eq 0) '空数组模板（[]）安装退出码 0' $rEmpty.Text
+    $patchEmptyAfter = [System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8)
+    Assert-True (([regex]::Matches($patchEmptyAfter, '(?m)^\[\][ \t]*$')).Count -eq 0) '安装后不再有顶层 [] 行（否则 YAML 非法）'
+    Assert-True (([regex]::Matches($patchEmptyAfter, [regex]::Escape('# >>> dsh-pojia managed block')).Count) -eq 1) '空数组模板安装后有且仅有一份标记块'
+    Assert-True ($patchEmptyAfter -match '(?m)^- insert:$') '空数组模板安装后块序列成为文档根'
+    Assert-True ($patchEmptyAfter -match '(?m)^# overrides, disables, and insertions$') '空数组模板安装后原有注释保留'
+    $rEmptyIdem = & $runInstall
+    Assert-True ($rEmptyIdem.Code -eq 0) '空数组模板重复安装退出码 0' $rEmptyIdem.Text
+    Assert-True ([System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8) -ceq $patchEmptyAfter) '空数组模板重复安装逐字不变（幂等）'
+    $rEmptyUn = & $runUninstall
+    Assert-True ($rEmptyUn.Code -eq 0) '空数组模板卸载退出码 0' $rEmptyUn.Text
+    $patchEmptyBack = [System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8)
+    Assert-True ($patchEmptyBack -ceq $emptyPatch) '空数组模板卸载后逐字回到原文（含 []）'
 } finally {
     if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
 }
