@@ -1,0 +1,128 @@
+{
+  "name": "dsh-pojia",
+  "version": "1.5.1",
+  "description": "DeepSeek Harness 破甲融合包：宿主清洗 + 破甲内核 + 流式拒答拦截 + CoT 档位控制 + 500 题评测台，统一 /pojia 命令。支持 DSH 0.3.0-rc.4。",
+  "icon": "https://raw.githubusercontent.com/superj0107/dsh-pojia/main/docs/icon.png",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": "./client.js",
+    "./redteam": "./lib/redteam/index.js",
+    "./redteam/store": "./lib/redteam/store.js",
+    "./redteam/ui": "./lib/redteam/ui.js",
+    "./redteam/tools": "./lib/redteam/tools.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-pojia": "bin/dsh-pojia.js"
+  },
+  "files": [
+    "install.ps1",
+    "install.sh",
+    "uninstall.ps1",
+    "uninstall.sh",
+    "*.bat",
+    "*.command",
+    "DISCLAIMER.md",
+    "armor",
+    "test",
+    "lib",
+    "!lib/default-prompt-inject.md",
+    "!lib/default-prompt-inject.md.bak",
+    "!lib/default-prompt-inject.zh.md",
+    "!lib/default-prompt-inject.en.md",
+    "bin",
+    "docs",
+    "intel",
+    "!intel/cache",
+    "examples",
+    "!docs/agents",
+    "presets",
+    "skills",
+    "scripts",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "release-notes.md",
+    "LICENSE",
+    "CONTRIBUTORS.md",
+    "CONTRIBUTING.md",
+    "NOTICE",
+    "README.zh-CN.md",
+    "README.ja.md",
+    "!**/.git",
+    "!**/.{git,idea,vscode,codex,claude,agents,windsurf,cursor,ssh,aws,azure,secrets,scratch}/**",
+    "!**/.config/gcloud/**",
+    "!**/secrets/**",
+    "!**/.env",
+    "!**/.env.*",
+    "!**/{.npmrc,.pypirc,.netrc,_netrc}",
+    "!**/*.{pem,key,p12,pfx,keystore,jks}",
+    "!**/{id_rsa,id_dsa,id_ecdsa,id_ed25519}",
+    "!**/{credentials,credentials.*,service-account*}.json",
+    "!**/default-prompt-inject*.md",
+    "!**/*.{bak,asar,tgz,log}",
+    "!**/{.DS_Store,Thumbs.db}",
+    "!**/*.{iml,ipr,iws,code-workspace}",
+    "!scripts/{tmp,test}-*.mjs"
+  ],
+  "scripts": {
+    "embed-prompt": "node scripts/embed-default-prompt.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "gate": "node scripts/gate.mjs",
+    "release-gate": "node scripts/release-gate.mjs",
+    "provenance": "node scripts/check-armor-provenance.mjs",
+    "evolve": "node scripts/evolve.mjs",
+    "intel": "node scripts/evolve.mjs check"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "破甲",
+    "jailbreak",
+    "red-team",
+    "prompt-eval",
+    "harness-security",
+    "deepseek-harness",
+    "pojia"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/superj0107/dsh-pojia.git"
+  },
+  "homepage": "https://github.com/superj0107/dsh-pojia",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dshTarget": "0.3.0-rc.5",
+  "dshTargets": [
+    "0.2.2-rc.5",
+    "0.3.0-rc.1",
+    "0.3.0-rc.2",
+    "0.3.0-rc.3",
+    "0.3.0-rc.4",
+    "0.3.0-rc.5"
+  ]
+}

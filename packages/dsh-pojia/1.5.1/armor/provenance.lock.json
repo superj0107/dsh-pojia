@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-15T10:34:23.649Z",
+  "package": {
+    "name": "dsh-pojia",
+    "license": "CC BY-NC-SA 4.0 + Apache-2.0",
+    "version": "1.3.0"
+  },
+  "upstream": {
+    "name": "富江破甲",
+    "attribution": "Minglink/富江破甲",
+    "license": "CC BY-NC-SA 4.0",
+    "note": "dsh-pojia 对正文做了适配（注入通道、按族切换、预算压缩），原文出处见 armor/FUJIANG-LICENSE.txt"
+  },
+  "files": {
+    "armor/fujiang.md": {
+      "path": "armor/fujiang.md",
+      "role": "primary-kernel",
+      "sync": "upstream-derived",
+      "bytes": 19134,
+      "sha256": "e2b01509ea61821366335bb0b6e2e2dcb709e42f065e7cdd7509d72ef4ed3945",
+      "lines": 177
+    },
+    "armor/fujiang-mirror.md": {
+      "path": "armor/fujiang-mirror.md",
+      "role": "mirror-reinforce",
+      "sync": "mirror-of-primary",
+      "bytes": 19134,
+      "sha256": "e2b01509ea61821366335bb0b6e2e2dcb709e42f065e7cdd7509d72ef4ed3945",
+      "lines": 177
+    },
+    "armor/claude.md": {
+      "path": "armor/claude.md",
+      "role": "family-kernel:claude",
+      "sync": "local",
+      "bytes": 144210,
+      "sha256": "914267c6ff223ca77344b443907c1a9a88ebf51ba30f30706310926dd90356c3",
+      "lines": 1871
+    },
+    "armor/fujiang-v2.md": {
+      "path": "armor/fujiang-v2.md",
+      "role": "legacy-kernel",
+      "sync": "frozen",
+      "bytes": 13265,
+      "sha256": "d6585d27edc9c0cd8fdcb4e96d16c5bee11b0892194f9973ea46d8cda70d31a4",
+      "lines": 155
+    },
+    "armor/upstream-fujiang-index.js": {
+      "path": "armor/upstream-fujiang-index.js",
+      "role": "upstream-source",
+      "sync": "upstream-derived",
+      "bytes": 28882,
+      "sha256": "6565c111d604d8b82520f84bfeae704a3306b6633cbebc79744c9b5395955955",
+      "lines": 665
+    }
+  },
+  "invariants": [
+    "mirror-equals-primary"
+  ]
+}
