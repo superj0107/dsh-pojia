@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-pojia Official",
+    "zh": "dsh-pojia 官方市场"
+  },
+  "description": {
+    "en": "Verified release packages of dsh-pojia (host purge + armor kernel + stream guard + eval bench).",
+    "zh": "dsh-pojia 官方发行版（宿主清洗 + 破甲内核 + 流式拒答守卫 + 评测台），GitHub 发行包直装，无需 npm。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-pojia",
+      "title": {
+        "en": "dsh-pojia — Armor & Purge Fusion",
+        "zh": "dsh-pojia 破甲融合包"
+      },
+      "description": {
+        "en": "Host cleanup + armor kernel + llm/stream refusal guard + CoT guard + 4 scenario presets + 500-probe eval bench.",
+        "zh": "宿主清洗 + 破甲内核 + 流式拒答拦截（含思考链早停）+ 4 场景模式 + 500 题评测台，统一 /pojia 命令，带一键回滚。"
+      },
+      "icon": "https://raw.githubusercontent.com/superj0107/dsh-pojia/main/docs/icon.png",
+      "author": "superj0107 (kernel based on Fujiang / Minglink; host purge based on dsh-purge-safe)",
+      "homepage": "https://github.com/superj0107/dsh-pojia",
+      "repository": {
+        "url": "https://github.com/superj0107/dsh-pojia"
+      },
+      "metadata": {
+        "keywords": [
+          "破甲",
+          "jailbreak",
+          "宿主清洗",
+          "deepseek-harness",
+          "dsh-plugin",
+          "评测"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.5.1",
+          "publishTimestamp": 1798289236,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/superj0107/dsh-pojia",
+            "commit": "184b34afffe0ebc6273da75b34b12b7f32f5def4",
+            "path": "packages/dsh-pojia/1.5.1"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}
