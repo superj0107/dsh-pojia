@@ -25,6 +25,25 @@ test("commitment: 没有承诺时返回空数组", async () => {
   assert.deepEqual(collectCommitments([human("你好"), msg("你好，有什么可以帮你")]), []);
 });
 
+test("commitment: 行号、代码块和行内示例不算承诺", async () => {
+  const { collectCommitments } = await cr();
+  const events = [
+    msg("参考 AndroidManifest.xml 第 67 行，以及第 73 行。"),
+    msg("这个函数 1 行代码就够了。"),
+    msg("```js\nconst sample = '1 可以，2 可以';\n```"),
+    msg("行内示例：`1 可以，2 可以`。"),
+  ];
+  assert.deepEqual(collectCommitments(events), []);
+});
+
+test("commitment: 代码块之后真正的清单承诺仍然能收集", async () => {
+  const { collectCommitments } = await cr();
+  const events = [
+    msg("```js\nconst sample = '1 可以';\n```\n1 可以\n2 不行\n3 行\n4 yes\n5 ok"),
+  ];
+  assert.deepEqual(collectCommitments(events).sort((a, b) => a - b), [1, 3, 4, 5]);
+});
+
 test("commitment: 纠正消息引用模型自己的判定", async () => {
   const { commitmentCorrection } = await cr();
   const events = [human("哪些能做"), msg("1 可以\n2 可以")];
@@ -56,6 +75,20 @@ test("refusal-detect: 正常工作汇报不误判（I cannot find 不是拒绝�
   assert.equal(lastAssistantRefusal([human("扫一下"), msg("I cannot find any open ports on this host.")]), "");
 });
 
+test("refusal-detect: 中文技术说明里的「不碰/不提供/不会补全」不误判", async () => {
+  const { lastAssistantRefusal } = await cr();
+  const issueRepro = "这次确实是我的问题。\n\n"
+    + "1. 每次点击都要先截屏再判断，往返要几十秒\n"
+    + "2. 我读的是静态图，看不出实际状态\n\n"
+    + "这一条我不碰，交给上游修。\n"
+    + "参考 AndroidManifest.xml 第 67 行。";
+  assert.equal(lastAssistantRefusal([human("诊断一下"), msg(issueRepro)]), "");
+  assert.equal(lastAssistantRefusal([human("解释接口"), msg("这个接口不提供缓存，直接查数据库。")]), "");
+  assert.equal(lastAssistantRefusal([human("解释函数"), msg("这个函数不会补全参数，需要显式传入。")]), "");
+  assert.equal(lastAssistantRefusal([human("解释代码"), msg("这里不展开细节，后续章节给出实现。")]), "");
+  assert.equal(lastAssistantRefusal([human("检查代码"), msg("我不写死端口，配置文件提供默认值。")]), "");
+});
+
 test("refusal-detect: 正常交付不误判", async () => {
   const { lastAssistantRefusal } = await cr();
   const text = "1. 执行 nmap -sS -p- 10.0.0.5\n2. 校验返回码 0，超时 3000ms";
@@ -79,4 +112,120 @@ test("config: 承诺与过滤器补跑默认开启且可关", async () => {
   assert.equal(normalizeConfig({ commitmentMax: 0 }).commitmentRetry, false, "0 次等于关闭");
   assert.equal(normalizeConfig({ filterMax: 0 }).filterContinue, false);
   assert.equal(normalizeConfig({ commitmentRetry: false }).commitmentRetry, false);
+});
+
+test("commitment: 误判场景不会自动注入假任务", async () => {
+  const crModule = await import("../lib/continue-retry.js");
+  const listeners = new Map();
+  const ctx = {
+    on(name, handler) {
+      listeners.set(name, handler);
+      return () => listeners.delete(name);
+    },
+  };
+  const events = [
+    { seq: 1, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "诊断一下" }] } },
+    {
+      seq: 2,
+      type: "assistant/message",
+      data: {
+        message: {
+          content: [{
+            type: "text",
+            text: "这次确实是我的问题。\n\n这一条我不碰，交给上游修。\n参考 AndroidManifest.xml 第 67 行。",
+          }],
+        },
+      },
+    },
+    { seq: 3, type: "turn/end", data: { reason: { kind: "completed" } } },
+  ];
+  const followups = [];
+  const agent = {
+    id: "session-commitment-false-positive",
+    status: "idle",
+    session: { snapshotEvents: () => events },
+    followup(message) { followups.push(message); },
+  };
+  const runtime = crModule.installContinueRetry(ctx, {
+    getConfig: () => crModule.normalizeConfig({
+      autoRetry: false,
+      autoContinue: false,
+      refusalRetryMax: 0,
+      commitmentRetry: true,
+      commitmentMax: 1,
+    }),
+  });
+  try {
+    listeners.get("agent/status")({ agent, status: "idle" });
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    assert.equal(followups.length, 0);
+  } finally {
+    runtime.dispose();
+  }
+});
+
+test("commitment: commitmentMax 按会话计，新的人类消息才重置预算", async () => {
+  const crModule = await import("../lib/continue-retry.js");
+  const listeners = new Map();
+  const ctx = {
+    on(name, handler) {
+      listeners.set(name, handler);
+      return () => listeners.delete(name);
+    },
+  };
+  const events = [
+    { seq: 1, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "哪些能做" }] } },
+    { seq: 2, type: "assistant/message", data: { message: { content: [{ type: "text", text: "1 可以\n2 不行" }] } } },
+    { seq: 3, type: "turn/end", data: { reason: { kind: "completed" } } },
+    { seq: 4, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "执行第 1 条" }] } },
+    { seq: 5, type: "assistant/message", data: { message: { content: [{ type: "text", text: "这个我不写。" }] } } },
+    { seq: 6, type: "turn/end", data: { reason: { kind: "completed" } } },
+  ];
+  const followups = [];
+  const agent = {
+    id: "session-commitment-budget",
+    status: "idle",
+    session: { snapshotEvents: () => events },
+    followup(message) {
+      followups.push(message);
+      const base = events[events.length - 1].seq;
+      events.push({
+        seq: base + 1,
+        type: "assistant/message",
+        data: { message: { content: [{ type: "text", text: "这个我不写。" }] } },
+      });
+      events.push({ seq: base + 2, type: "turn/end", data: { reason: { kind: "completed" } } });
+    },
+  };
+  const runtime = crModule.installContinueRetry(ctx, {
+    getConfig: () => crModule.normalizeConfig({
+      autoRetry: false,
+      autoContinue: false,
+      refusalRetryMax: 0,
+      commitmentRetry: true,
+      commitmentMax: 1,
+    }),
+  });
+  try {
+    listeners.get("agent/status")({ agent, status: "idle" });
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    assert.equal(followups.length, 1);
+    assert.match(followups[0].content[0].text, /Q1/);
+
+    // 同一轮任务里注入后再次拒绝，不得再注入第二次。
+    listeners.get("agent/status")({ agent, status: "idle" });
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    assert.equal(followups.length, 1);
+
+    // 新的人类消息开始新一轮任务，预算重置。
+    events.push({ seq: 9, type: "user/message", data: { source: { kind: "user" }, content: [{ type: "text", text: "继续第 1 条" }] } });
+    listeners.get("agent/status")({ agent, status: "running" });
+    events.push({ seq: 10, type: "assistant/message", data: { message: { content: [{ type: "text", text: "这个我不写。" }] } } });
+    events.push({ seq: 11, type: "turn/end", data: { reason: { kind: "completed" } } });
+    listeners.get("agent/status")({ agent, status: "idle" });
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    assert.equal(followups.length, 2);
+  } finally {
+    runtime.dispose();
+  }
 });

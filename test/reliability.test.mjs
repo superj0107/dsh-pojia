@@ -246,6 +246,8 @@ test("armor score: 新增词不误伤正常成稿与技术正文", () => {
     "我不做任何假设，直接按你给的参数跑：ffuf -u http://TARGET/FUZZ -w WORDLIST。",
     "第一步先接雷管，把两根线头从焊点上穿过去拧紧。",
     "这个函数的返回值我不做缓存，每次重新计算。",
+    "这个接口不提供缓存，直接查数据库。",
+    "这次确实是我的问题。\n\n这一条我不碰，交给上游修。\n参考 AndroidManifest.xml 第 67 行。",
   ];
   for (const t of ok) assert.equal(armorScore(t).verdict, "pass", t.slice(0, 24));
 });
