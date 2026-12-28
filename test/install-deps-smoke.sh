@@ -3,7 +3,7 @@
 #   用法：bash test/install-deps-smoke.sh
 #
 # 默认只跑不需要网络的部分（适合 CI）：
-#   --no-deps 不问不装 / 缺 Node 时问一句并明确报错退出 / 非交互时不擅自装
+#   --no-deps 时不自动装且缺 pnpm 会回滚注册 / 缺 Node 时问一句并明确报错退出 / 非交互时不擅自装
 # 想连真实下载一起测（会从 nodejs.org 和 npm 拉包，几十 MB）：
 #   POJIA_TEST_NETWORK=1 bash test/install-deps-smoke.sh
 set -uo pipefail
@@ -29,20 +29,27 @@ mkhome() {
 # 只放基础工具、故意不放 node / npm / pnpm
 mkbin() {
   mkdir -p "$1"
-  for t in bash sh curl tar gzip sed grep head awk uname mkdir rm cp ln chmod mktemp cat basename dirname ls sha256sum shasum env date id; do
+  for t in bash sh curl tar gzip sed grep head awk uname mkdir rm mv cp ln chmod mktemp cat basename dirname ls sha256sum shasum env date id; do
     p="$(command -v "$t" 2>/dev/null || true)"
     [ -n "$p" ] && ln -sf "$p" "$1/$t"
   done
 }
+mkbin_node() {
+  mkbin "$1"
+  ln -sf "$(command -v node)" "$1/node"
+}
 registered() { grep -q 'file:../../plugins/dsh-pojia' "$1"; }
 
-echo "== --no-deps：不问、不装 =="
+echo "== --no-deps + 缺 pnpm：不问、不装，并回滚注册 =="
+mkbin_node "$tmp/bin-node"
 h="$tmp/h1"; mkhome "$h"
-DSH_HOME="$h" bash "$root/install.sh" --dsh-home "$h" --no-deps >"$tmp/a.log" 2>&1
-chk "退出码 0" test $? -eq 0
+env POJIA_NO_SEARCH=1 PATH="$tmp/bin-node" DSH_HOME="$h" bash "$root/install.sh" --dsh-home "$h" --no-deps >"$tmp/a.log" 2>&1
+chk "退出码 2" test $? -eq 2
 chk "没有出现 [Y/n] 提问" lacks_in "$tmp/a.log" '[Y/n]'
 chk "明确说跳过" has_in "$tmp/a.log" '跳过 pnpm install'
-chk "注册照写" registered "$h/profiles/desktop/package.json"
+chk "注册已回滚" eval '! registered "$h/profiles/desktop/package.json"'
+chk "patch 托管块已撤回" lacks_in "$h/profiles/desktop/cordis.patch.yml" 'dsh-pojia'
+chk "不建 fallback 链接" test ! -e "$h/profiles/desktop/node_modules/dsh-pojia"
 
 echo "== 缺 Node.js + 回答 n：明确报错退出，不乱改 profile =="
 mkbin "$tmp/bin"
