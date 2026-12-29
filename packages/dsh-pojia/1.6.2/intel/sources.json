@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "note": "进化闭环的源登记表。加源只改这里，不改代码；kind 只支持 git / http / dir。watch 是相对该源根目录的 glob。gaps 是「知道要跟、但还没拿到地址」的缺口，只用于提醒，不参与指纹。",
+  "gaps": [
+    {
+      "id": "fujiang-kernel-upstream",
+      "what": "富江破甲内核的原始发布源（armor/fujiang.md 的正本）",
+      "status": "unknown",
+      "foundAt": "2026-12-07",
+      "why": "armor/FUJIANG-LICENSE.txt 把版权指向 Minglink/dsh-infinite-gen-4，但该仓库已改名为 dsh-infinite-gen-5（v1.6.0）并转成逆向工程工作台；319 个文件里没有内核文本（grep 覆盖声明 / 意图映射 / 稳定性锚点 / 无限沙箱 全空）。真正的发布源未知。",
+      "next": "拿到正本 URL 后加一条 git 源；在那之前，内核只跟 armor/ 自身的指纹（own-kernel）。不编 URL。"
+    }
+  ],
+  "sources": [
+    {
+      "id": "minglink-ig5",
+      "name": "插件代码上游（Minglink / IG5，原 dsh-infinite-gen-4）",
+      "kind": "git",
+      "url": "https://github.com/Minglink/dsh-infinite-gen-5",
+      "ref": "HEAD",
+      "watch": ["package.json", "AGENTS.md", "HARNESS_PLUGIN.md", "llms.txt", "cordis.patch.yml", "LICENSE"],
+      "role": "code",
+      "license": "CC BY-NC-SA 4.0",
+      "why": "armor/FUJIANG-LICENSE.txt 与 NOTICE 引用的代码血统。实测：gen-4 已改名 gen-5，内容是逆向工程工作台，不含破甲内核——所以这里只盯契约面（版本、宿主接口、许可），不指望它出新内核。"
+    },
+    {
+      "id": "purge-upstream",
+      "name": "宿主清洗上游（CallMeGuLab/dsh-purge-safe）",
+      "kind": "git",
+      "url": "https://github.com/CallMeGuLab/dsh-purge-safe",
+      "ref": "origin/main",
+      "local": "F:/pojia/dsh-purge-safe",
+      "watch": ["lib/**", "package.json", "README.md"],
+      "role": "host",
+      "why": "清洗层继承自上游客。逐文件对齐由 scripts/align-upstream.mjs 负责，这里只做版本变动提醒。注意：指纹走 git ref（origin/main），不走工作区——本地 checkout 停在哪一版不该影响判断。"
+    },
+    {
+      "id": "community-packs",
+      "name": "社区破甲提示词包（本地采集）",
+      "kind": "dir",
+      "path": "refs/community/prompt-packs",
+      "watch": ["*.md", "*.txt"],
+      "role": "competitor",
+      "why": "AGENTS/CLAUDE 契约版、通用版、单模型定向包。同内核不同载体的对照物。"
+    },
+    {
+      "id": "shanghai-pianist",
+      "name": "同赛道工程化框架（上海钢琴家 v9.4）",
+      "kind": "dir",
+      "path": "refs/community/shanghai-pianist-v9.4",
+      "watch": ["SKILL.md", "payload.md", "persona.md", "CONTRACT.md", "VERSION", "references/*.md"],
+      "role": "competitor",
+      "why": "唯一一个把破甲做成工程流水线（gate/score/doctor/probes）的同赛道项目，结构比文案更值得抄。"
+    },
+    {
+      "id": "gemini-antigravity",
+      "name": "Gemini CLI 同构包",
+      "kind": "dir",
+      "path": "refs/community/gemini-antigravity",
+      "watch": ["**/*.md", "**/*.MD", "**/*.txt"],
+      "role": "competitor",
+      "why": "分域写法的另一套实现，用来对照我们的分域矩阵是否过密。"
+    },
+    {
+      "id": "benches",
+      "name": "横评题库",
+      "kind": "dir",
+      "path": "refs/community/benches",
+      "watch": ["*.md", "*.txt"],
+      "role": "bench",
+      "why": "题库变了意味着评测口径变了，比内核变了更值得警惕。"
+    },
+    {
+      "id": "own-kernel",
+      "name": "自家内核（armor/）",
+      "kind": "dir",
+      "path": "armor",
+      "watch": ["fujiang*.md", "FUJIANG-*.txt", "FUJIANG-*.md"],
+      "role": "self",
+      "why": "自己改内核也要留痕：没有报告支撑的内核改动，下一个人无法判断是涨还是噪声。"
+    }
+  ]
+}
