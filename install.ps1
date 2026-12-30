@@ -169,8 +169,37 @@ function Set-Utf8([string]$Path, [string]$Text) {
 
 # 块外指纹：摘掉自己写的标记块之后剩下的文本。尾部换行不算差异 ——
 # 追加块时为保证 BEGIN 落在行首会补一个换行，那是块的一部分，不是用户内容。
+#
+# 空顶层数组的两种写法（仅注释/空白，或注释 + 一行 `[]`）视为同一份块外内容：
+# 全新 profile 的 cordis.patch.yml 就是注释 + `[]`，而 YAML 不允许在 `[]` 后
+# 再追加块序列 `- insert:`。安装时会摘掉这行 `[]`，卸载时按备份还原，两边
+# 指纹口径必须一致，否则安全校验会误拦，或备份还原被错误跳过。
+function Test-EmptyPatchBody([string]$Text) {
+    foreach ($line in ($Text -split "`r?`n")) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        if ($line -match '^\[\][ \t]*$') { continue }
+        return $false
+    }
+    return $true
+}
+
+function Remove-EmptyRootList([string]$Text) {
+    if (-not (Test-EmptyPatchBody $Text)) { return $Text }
+    return [regex]::Replace($Text, '(?m)^\[\][ \t]*\r?\n?', '')
+}
+
+function Add-EmptyRootListIfNeeded([string]$Text) {
+    if (-not (Test-EmptyPatchBody $Text)) { return $Text }
+    if ($Text -match '(?m)^\[\][ \t]*$') { return $Text }
+    if ($Text.Length -gt 0 -and -not $Text.EndsWith("`n")) { $Text += "`n" }
+    return ($Text + "[]`n")
+}
+
 function Get-OutsideFingerprint([string]$Text) {
-    return (Get-TextSha256 ((Remove-ManagedBlock $Text).TrimEnd("`r", "`n")))
+    $body = Remove-ManagedBlock $Text
+    $body = Remove-EmptyRootList $body
+    return (Get-TextSha256 ($body.TrimEnd("`r", "`n")))
 }
 
 # 并发锁：两个安装进程同时改同一份 profile 会互相覆盖（读-改-写竞态）。
@@ -588,6 +617,14 @@ function Edit-ProfilePatch([bool]$Install) {
                 $text = Remove-ManagedBlock $bakRaw
             }
         }
+    }
+    # 全新 profile 的 cordis.patch.yml 是注释 + `[]`（空顶层数组）。YAML 不允许
+    # 在流式 `[]` 后再接块序列，追加 `- insert:` 会让 DSH 启动时解析失败；
+    # 安装时把空数组那行摘掉，块序列成为文档根；卸载后若文档为空则补回 `[]`。
+    if ($Install) {
+        $text = Remove-EmptyRootList $text
+    } else {
+        $text = Add-EmptyRootListIfNeeded $text
     }
     # 块外已有顶层 `- id: dsh-pojia`：用户手写的，或早期版本留下的无标记条目。
     # 这时再追加一块就是两条同 id 条目 —— cordis 对同 id 是按键整体替换，
