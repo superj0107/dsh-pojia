@@ -42,7 +42,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/superj0107/dsh-pojia",
-            "commit": "d53b1fdee24a73b5e8872c012e00c7ba2b130ac1",
+            "commit": "1dbaf68af31949aff5ba5e273e90ac2639170f96",
             "path": "packages/dsh-pojia/1.5.1"
           },
           "engines": {
@@ -55,7 +55,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/superj0107/dsh-pojia",
-            "commit": "d53b1fdee24a73b5e8872c012e00c7ba2b130ac1",
+            "commit": "1dbaf68af31949aff5ba5e273e90ac2639170f96",
             "path": "packages/dsh-pojia/1.6.0"
           },
           "engines": {
@@ -68,7 +68,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/superj0107/dsh-pojia",
-            "commit": "d53b1fdee24a73b5e8872c012e00c7ba2b130ac1",
+            "commit": "1dbaf68af31949aff5ba5e273e90ac2639170f96",
             "path": "packages/dsh-pojia/1.6.1"
           },
           "engines": {
@@ -81,8 +81,21 @@
           "source": {
             "type": "git",
             "url": "https://github.com/superj0107/dsh-pojia",
-            "commit": "d53b1fdee24a73b5e8872c012e00c7ba2b130ac1",
+            "commit": "1dbaf68af31949aff5ba5e273e90ac2639170f96",
             "path": "packages/dsh-pojia/1.6.2"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+          }
+        },
+        {
+          "version": "1.7.0",
+          "publishTimestamp": 1798601113,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/superj0107/dsh-pojia",
+            "commit": "1dbaf68af31949aff5ba5e273e90ac2639170f96",
+            "path": "packages/dsh-pojia/1.7.0"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5 <0.4.0-0"
