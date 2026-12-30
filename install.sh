@@ -264,7 +264,7 @@ install_node_auto() {
     return 1
   fi
 
-  step "下载 Node.js 官方二进制（$plat-$arch）"
+  step "下载 Node.js 官方二进制（${plat}-${arch}）"
   sums=""; url=""; file=""
   for base in latest-v22.x latest-v24.x latest; do
     sums="$(fetch_text "https://nodejs.org/dist/$base/SHASUMS256.txt")" || continue
@@ -689,7 +689,7 @@ BEGIN_NEW_LINE="# >>> dsh-pojia managed block - do not edit inside"
 if [ "$do_uninstall" = 1 ]; then
   step "卸载 $plugin_name"
   node "$helper" uninstall "$plugin_name" "$profile_dir/package.json" "$profile_dir/cordis.patch.yml"
-  # 清掉 fallback 建的 node_modules 链接 / 副本（只删这一项，不碰别的依赖）
+  # 清掉旧版 fallback 或异常中断留下的 node_modules 链接 / 副本（只删这一项，不碰别的依赖）
   link_path="$profile_dir/node_modules/$plugin_name"
   if [ -L "$link_path" ]; then
     rm -f "$link_path" && ok "已删除 node_modules/$plugin_name 链接"
@@ -744,23 +744,7 @@ ok "插件已复制"
 step "写入 profile 注册"
 node "$helper" install "$plugin_name" "$profile_dir/package.json" "$profile_dir/cordis.patch.yml"
 
-# --- 装 profile 依赖（失败要如实说，并保证插件至少能被加载）---
-link_plugin() {
-  nm="$profile_dir/node_modules"
-  link="$nm/$plugin_name"
-  mkdir -p "$nm"
-  rm -rf "$link" 2>/dev/null || true
-  if ln -sfn "$target_dir" "$link" 2>/dev/null; then
-    ok "已手动链接 node_modules/$plugin_name → $target_dir"
-    return 0
-  fi
-  if cp -R "$target_dir" "$link" 2>/dev/null; then
-    ok "已复制插件到 node_modules/$plugin_name（软链不可用时退回复制）"
-    return 0
-  fi
-  warn "手动链接插件也失败了，DSH 可能加载不到它"
-  return 1
-}
+# --- 装 profile 依赖（失败要如实说；未装好就撤回注册，保证 DSH 仍能启动）---
 
 show_pnpm_hint() {
   if printf '%s' "$1" | grep -q 'ERR_PNPM_INVALID_VERSION_UNION'; then
@@ -805,7 +789,7 @@ if [ "$skip_pnpm" = 0 ]; then
       ok "pnpm install 完成"
     else
       deps_ok=0
-      warn "pnpm install 失败（退出码 $pcode），这一步的报错不是安装脚本能替你修的。"
+      warn "pnpm install 失败（退出码 ${pcode}），这一步的报错不是安装脚本能替你修的。"
       show_pnpm_hint "$(cat "$plog")"
 
       # pnpm 自己给了修法的那种（GitHub 包要跑构建脚本）：问一句，替用户改配置再重试
@@ -828,13 +812,26 @@ if [ "$skip_pnpm" = 0 ]; then
         fi
       fi
 
-      if [ "$deps_ok" = 0 ] && link_plugin; then
-        warn "插件已手动链接进 node_modules，DSH 能加载它；profile 里其它依赖修好后，在 $profile_dir 重跑一次 pnpm install。"
-      fi
     fi
   else
+    deps_ok=0
     warn "跳过 pnpm install（没装 pnpm：按你的选择或当前环境）。"
-    link_plugin || true
+  fi
+fi
+
+if [ "$deps_ok" = 0 ]; then
+  step "回滚 profile 注册"
+  if node "$helper" uninstall "$plugin_name" "$profile_dir/package.json" "$profile_dir/cordis.patch.yml"; then
+    # 旧版兜底安装可能留下软链；依赖没装好时一并清掉本插件入口（只删软链）
+    link_path="$profile_dir/node_modules/$plugin_name"
+    if [ -L "$link_path" ]; then
+      rm -f "$link_path" || true
+    fi
+    ok "已撤回 $plugin_name 的 profile 注册；DSH 不会因为解析不到它而启动失败。"
+    warn "插件文件保留在 ${target_dir}（当前未启用）；修复依赖后重跑本安装脚本。"
+  else
+    warn "回滚 profile 注册失败；请先修复依赖，或运行：dsh plugin --profile $profile_name install"
+    exit 1
   fi
 fi
 
@@ -846,8 +843,8 @@ if [ "$deps_ok" = 1 ]; then
   printf '  3) 之后在会话里 /pojia doctor 看结论（全绿 exit 0 / 有待办 1 / 有阻断 2），或双击「点我检查是否生效」\n'
   printf '\n  卸载：bash install.sh --uninstall\n'
 else
-  printf '%s安装动作做完了，但有依赖没弄好（看上面的 [!]）。%s\n' "$c_warn" "$c_off"
-  printf '  插件本身已就位；把依赖问题修掉后，在 %s 里重跑 pnpm install，再重启 DSH 点「应用」。\n' "$profile_dir"
-  printf '  只想先装插件：bash install.sh --skip-pnpm-install（脚本会手动链接插件）。\n'
+  printf '%s安装未完成：profile 注册已回滚，DSH 不会因为找不到 dsh-pojia 而启动失败。%s\n' "$c_warn" "$c_off"
+  printf '  插件文件保留在 %s（未启用）；修复依赖后重跑本安装脚本。\n' "$target_dir"
+  printf '  只想先写注册：bash install.sh --skip-pnpm-install。\n'
   exit 2
 fi

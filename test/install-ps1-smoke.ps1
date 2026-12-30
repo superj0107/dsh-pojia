@@ -234,6 +234,44 @@ try {
     Assert-True (([regex]::Matches($patchAfter4, [System.Text.RegularExpressions.Regex]::Escape('# >>> dsh-pojia managed block')).Count) -eq 1) '卸载后重装仍只有一份块'
     Assert-True ($patchAfter4 -ceq $patchAfter1) '卸载后重装结果与首次安装一致'
 
+    # --- B5b. pnpm install 失败：撤回 profile 注册，别留下无法解析的 bundle ---
+    [System.IO.File]::WriteAllText($pkgPath, $pkgOrig, (New-Object System.Text.UTF8Encoding($false)))
+    [System.IO.File]::WriteAllText($patchPath, $patchOrig, (New-Object System.Text.UTF8Encoding($false)))
+    Remove-Item -LiteralPath ($pkgPath + '.pojia.bak'), ($patchPath + '.pojia.bak') -Force -ErrorAction SilentlyContinue
+    $stubDir = Join-Path $root 'fake-pnpm'
+    New-Item -ItemType Directory -Path $stubDir -Force | Out-Null
+    $pnpmStub = @'
+@echo off
+if "%1"=="-v" (
+  echo 10.33.0
+  exit /b 0
+)
+echo ERR_PNPM_INVALID_VERSION_UNION Invalid versions union 1>&2
+exit /b 1
+'@
+    $pnpmStub = $pnpmStub -replace "`r?`n", "`r`n"
+    [System.IO.File]::WriteAllText((Join-Path $stubDir 'pnpm.cmd'), $pnpmStub, (New-Object System.Text.UTF8Encoding($false)))
+    $pathBefore = $env:PATH
+    try {
+        $env:PATH = "$stubDir;$pathBefore"
+        $outFail = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $srcDir 'install.ps1') `
+            -DshHome $fakeDsh -NoDeps 2>&1
+        $rFail = [pscustomobject]@{ Code = $LASTEXITCODE; Text = (($outFail | ForEach-Object { $_.ToString() }) -join "`n") }
+    } finally {
+        $env:PATH = $pathBefore
+    }
+    Assert-True ($rFail.Code -eq 2) 'pnpm 失败时退出码 2' $rFail.Text
+    Assert-True ($rFail.Text -match '回滚 profile 注册') '提示里说明了回滚'
+    $patchFail = [System.IO.File]::ReadAllText($patchPath, [System.Text.Encoding]::UTF8)
+    Assert-True ($patchFail -ceq $patchOrig) 'pnpm 失败：patch 逐字回到原文'
+    $pkgFailRaw = [System.IO.File]::ReadAllText($pkgPath, [System.Text.Encoding]::UTF8)
+    $jFail = $pkgFailRaw | ConvertFrom-Json
+    Assert-True (-not (@($jFail.dependencies.PSObject.Properties.Name) -contains 'dsh-pojia')) 'pnpm 失败：dependencies 里没有本插件'
+    Assert-True (-not (@($jFail.dsh.profile.bundles) -contains 'dsh-pojia')) 'pnpm 失败：bundles 里没有本插件'
+    Assert-True (@($jFail.dsh.profile.bundles) -contains 'dsh-providers-hub') 'pnpm 失败：其它 bundle 仍在'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $profileDir 'node_modules\dsh-pojia'))) 'pnpm 失败：没有留下 fallback 链接'
+    Assert-True (Test-Path -LiteralPath (Join-Path $fakeDsh 'plugins\dsh-pojia\package.json')) 'pnpm 失败：插件文件保留但未启用'
+
     # --- B6. 跨文件回滚：patch 被别的进程独占锁住时，package.json 必须退回安装前 ---
     # 这是「两阶段」的真实价值：装到一半失败，不能留一个 bundles 里有插件、patch 里没 insert 的 profile。
     [System.IO.File]::WriteAllText($pkgPath, $pkgOrig, (New-Object System.Text.UTF8Encoding($false)))
@@ -260,6 +298,7 @@ try {
     $rStale = & $runInstall
     Assert-True ($rStale.Code -eq 0) '陈旧锁不影响安装（pid 已死自动回收）' $rStale.Text
     Assert-True (-not (Test-Path -LiteralPath $staleLock)) '安装结束后锁文件不残留'
+
 } finally {
     if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
 }

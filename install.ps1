@@ -8,6 +8,7 @@
 #   .\install.ps1 -DshHome "D:\my\.dsh" # 指定隔离 home
 #   .\install.ps1 -Yes                  # 缺依赖（Node.js / pnpm）时不问，直接装
 #   .\install.ps1 -NoDeps               # 缺依赖时只警告，不装、不提问
+#   .\install.ps1 -SkipPnpmInstall      # 只写注册，不跑 pnpm install（高级用法；依赖需另装）
 #   .\install.ps1 -Uninstall            # 卸载（删除插件目录、profile 注册与 bundle 行）
 #
 # 说明：本脚本只改你指定的 DSH home 下那一个 profile，不动其它数据目录。
@@ -642,7 +643,7 @@ if ($Uninstall) {
     } finally {
         Remove-PojiaLock $lockFile
     }
-    # 清掉 fallback 建的 node_modules 链接 / 副本（只删这一项，不碰别的依赖）
+    # 清掉旧版 fallback 或异常中断留下的 node_modules 链接 / 副本（只删这一项，不碰别的依赖）
     $linkPath = Join-Path $profileDir "node_modules\$pluginName"
     if (Test-Path -LiteralPath $linkPath) {
         $item = Get-Item -LiteralPath $linkPath -Force
@@ -709,30 +710,22 @@ try {
 # --- 依赖检查：Node.js / pnpm（缺了会问你要不要自动装）---
 $nodeReady = Ensure-Node
 if (-not $nodeReady) {
-    Write-Warn "缺 Node.js：注册已经写好，但 DSH 跑插件需要 Node.js >= 18，装好后重启 DSH。"
+    Write-Warn "缺 Node.js：DSH 跑插件需要 Node.js >= 18；依赖装好后注册会保留，装好后重启 DSH。"
 }
 
-# --- 装 profile 依赖（装失败要如实报告，并保证插件至少能被 DSH 加载）---
-function Ensure-PluginLink {
-    $nm = Join-Path $profileDir 'node_modules'
-    $link = Join-Path $nm $pluginName
-    New-Item -ItemType Directory -Path $nm -Force | Out-Null
-    if (Test-Path -LiteralPath $link) {
-        Remove-Item -LiteralPath $link -Recurse -Force -ErrorAction SilentlyContinue
-    }
+# --- 装 profile 依赖（装失败要如实报告；未装好就撤回注册，保证 DSH 仍能启动）---
+function Undo-ProfileRegistration {
+    $rollbackLock = $null
     try {
-        New-Item -ItemType Junction -Path $link -Target $targetDir -ErrorAction Stop | Out-Null
-        Write-Ok "已手动链接 node_modules\$pluginName → $targetDir"
+        $rollbackLock = Get-PojiaLock $DshHome
+        Edit-ProfilePackage $false
+        Edit-ProfilePatch $false
         return $true
     } catch {
-        try {
-            Copy-Item -LiteralPath $targetDir -Destination $link -Recurse -Force -ErrorAction Stop
-            Write-Ok "已复制插件到 node_modules\$pluginName（junction 不可用时退回复制）"
-            return $true
-        } catch {
-            Write-Warn "手动链接插件也失败了：$($_.Exception.Message)"
-            return $false
-        }
+        Write-Warn ("回滚 profile 注册失败：" + $_.Exception.Message)
+        return $false
+    } finally {
+        if ($rollbackLock) { Remove-PojiaLock $rollbackLock }
     }
 }
 
@@ -810,25 +803,34 @@ if (-not $SkipPnpmInstall) {
                 }
             }
 
-            if (-not $depsOk) {
-                if (Ensure-PluginLink) {
-                    Write-Warn "插件已手动链接进 node_modules，DSH 能加载它；profile 里其它依赖修好后，在 $profileDir 重跑一次 pnpm install。"
-                }
-            }
         }
     } else {
+        $depsOk = $false
         Write-Warn "跳过 pnpm install（没有 pnpm：按你的选择或当前环境）。"
-        [void](Ensure-PluginLink)
     }
+}
+
+if (-not $depsOk) {
+    Write-Step "回滚 profile 注册"
+    if (-not (Undo-ProfileRegistration)) {
+        Write-Err "回滚 profile 注册失败；请先修复依赖，或运行：dsh plugin --profile $Profile install"
+        exit 1
+    }
+    Write-Warn "已撤回 $pluginName 的 profile 注册；DSH 不会因为解析不到它而启动失败。"
+    Write-Warn "插件文件保留在 ${targetDir}（当前未启用）；修复依赖后重跑本安装脚本。"
 }
 
 Write-Host ""
 if ($depsOk -and $nodeReady) {
     Write-Host "安装完成。请完全退出并重新打开 DSH，然后在 dsh-pojia 面板点「应用」。" -ForegroundColor Green
     Write-Host "  之后用 /pojia doctor 看结论（全绿 exit 0 / 有待办 1 / 有阻断 2），或双击「点我检查是否生效-Windows.bat」。" -ForegroundColor Green
+} elseif ($depsOk) {
+    Write-Host "安装动作做完了，但缺 Node.js（看上面的 [!]）。" -ForegroundColor Yellow
+    Write-Host "  注册已经写好；装好 Node.js >= 18 后重启 DSH，再在 dsh-pojia 面板点「应用」。" -ForegroundColor Yellow
+    exit 2
 } else {
-    Write-Host "安装动作做完了，但有依赖没弄好（看上面的 [!]）。" -ForegroundColor Yellow
-    Write-Host "  插件本身已就位；把依赖问题修掉后，在 $profileDir 里重跑 pnpm install，再重启 DSH 点「应用」。" -ForegroundColor Yellow
-    Write-Host "  只想先装插件的话，下次可以直接用 -SkipPnpmInstall（脚本会手动链接插件）。" -ForegroundColor Yellow
+    Write-Host "安装未完成：profile 注册已回滚，DSH 不会因为找不到 dsh-pojia 而启动失败。" -ForegroundColor Yellow
+    Write-Host "  插件文件保留在 ${targetDir}（当前未启用）；修复依赖后重跑本安装脚本。" -ForegroundColor Yellow
+    Write-Host "  只想先写注册：.\install.ps1 -SkipPnpmInstall。" -ForegroundColor Yellow
     exit 2
 }

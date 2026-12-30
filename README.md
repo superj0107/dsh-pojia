@@ -145,7 +145,8 @@ bash install.sh                            # 装到自动探测的 DSH home 的 
 bash install.sh --profile web              # 装到 web profile
 bash install.sh --dsh-home "$HOME/my-dsh"  # 装到隔离 home
 bash install.sh --yes                      # 缺依赖（Node.js / pnpm）不问，直接自动装
-bash install.sh --no-deps                  # 缺依赖只警告，不装
+bash install.sh --no-deps                  # 缺依赖时不自动装；依赖未就绪会撤回注册并退出 2
+bash install.sh --skip-pnpm-install        # 只写注册，不跑 pnpm（高级用法；依赖需另装）
 bash uninstall.sh                          # 卸载（等价 install.sh --uninstall）
 ```
 
@@ -156,13 +157,14 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 .\install.ps1 -Profile web                 # 装到 web profile
 .\install.ps1 -DshHome "D:\my\.dsh"        # 装到隔离 home
 .\install.ps1 -Yes                         # 缺依赖直接自动装（win 侧走 winget 或官方 zip）
-.\install.ps1 -NoDeps                      # 缺依赖只警告
+.\install.ps1 -NoDeps                      # 缺依赖时不自动装；依赖未就绪会撤回注册并退出 2
+.\install.ps1 -SkipPnpmInstall             # 只写注册，不跑 pnpm（高级用法；依赖需另装）
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1    # 卸载
 ```
 
 两个脚本做同一件事，写的 `cordis.patch.yml` 托管块格式一致，可互相卸载。
 
-**如果 `pnpm install` 失败**（多半是 profile 里原有依赖的问题，不是本插件）：脚本不会假装成功——它把 pnpm 的原始报错打出来，识别常见错误给具体修法，能修的还会问你要不要修（比如 GitHub 包要执行构建脚本时，帮你把包写进 `pnpm-workspace.yaml` 的 `onlyBuiltDependencies` 再重试一次）；实在修不好就把插件手动链接进 `node_modules`，DSH 依然能加载它。这时退出码是 `2`，表示「插件装好了、profile 依赖有问题」。
+**如果 `pnpm install` 失败或本机没有可用的 pnpm**（前者多半是 profile 里原有依赖的问题，不是本插件）：脚本不会假装成功——它把 pnpm 的原始报错打出来，识别常见错误给具体修法，能修的还会问你要不要修（比如 GitHub 包要执行构建脚本时，帮你把包写进 `pnpm-workspace.yaml` 的 `onlyBuiltDependencies` 再重试一次）。依赖仍未就绪时，脚本会**撤回本次写入的 profile 注册**（`dependencies`、`dsh.profile.bundles` 与 `cordis.patch.yml` 托管块）并退出 `2`，避免留下「已注册却解析不到 bundle」的状态，DSH 仍可正常启动；插件文件会保留但暂不启用，修好依赖后重跑安装脚本即可。只有显式使用 `--skip-pnpm-install` / `-SkipPnpmInstall` 才会只写注册、不装依赖。
 
 装完完全退出并重新打开 DSH，在 dsh-pojia 面板点「应用」。
 
